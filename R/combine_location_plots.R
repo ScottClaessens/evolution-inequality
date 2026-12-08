@@ -18,12 +18,12 @@ combine_location_plots <- function(plot_location) {
     ggpubr::as_ggplot(plot_location[[1]]$legend) +
     patchwork::plot_layout(
       heights = c(1, 1, 1, 0.5),
-      design = '
+      design = "
           AB
           CD
           EF
           GG
-        '
+        "
     )
 
   # save

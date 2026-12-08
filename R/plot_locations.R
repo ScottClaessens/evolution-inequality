@@ -69,19 +69,6 @@ plot_locations <- function(locations, ancestral_states, data,
     active_lineages |>
     rowwise() |>
     mutate(
-      # get posterior summaries for plot
-      p1 = median(p1),
-      p2 = median(p2),
-      p3 = 1 - (p1 + p2),
-      probably_egalitarian = p1 > p2 & p1 > p3,
-      probably_wealth_divided = p2 > p1 & p2 > p3,
-      probably_stratified = p3 > p1 & p3 > p2,
-      # variable for plotting
-      var_for_plot = list(
-        c(probably_egalitarian,
-          probably_wealth_divided,
-          probably_stratified)
-      ),
       # get descendants as integer indexes
       descendants = phangorn::Descendants(
         x = tree[[tree_id]],
@@ -115,10 +102,11 @@ plot_locations <- function(locations, ancestral_states, data,
     ungroup() |>
     dplyr::select(!c(node)) |>
     # get average locations to avoid duplicating lineages
-    group_by(descendants) |>
-    mutate(
+    group_by(tree_id, descendants) |>
+    summarise(
       latitude = mean(latitude),
-      longitude = mean(longitude)
+      longitude = mean(longitude),
+      .groups = "drop_last"
     )
 
   # join datasets by nodes that share the same glottocode descendants
@@ -130,9 +118,14 @@ plot_locations <- function(locations, ancestral_states, data,
     ) |>
     dplyr::select(!descendants) |>
     # drop cases without location data
-    drop_na(c(latitude, longitude))
+    drop_na(c(latitude, longitude)) |>
+    # get variable for plot
+    rowwise() |>
+    mutate(
+      var_for_plot = list(list(p1, p2, p3))
+    )
 
-  # plot world map
+  # plot world map for lineages
   out <-
     ne_coastline(
       scale = "small",
@@ -141,49 +134,43 @@ plot_locations <- function(locations, ancestral_states, data,
     ggplot() +
     stat_summary_hex(
       data = locations,
+      geom = "hex",
       mapping = aes(
         x = ((longitude + 180) %% 360) - 180,
         y = latitude,
         z = var_for_plot
       ),
       fun = function(x) {
-        num_egalitarian    <- sum(unlist(lapply(x, function(i) i[1])))
-        num_wealth_divided <- sum(unlist(lapply(x, function(i) i[2])))
-        num_stratified     <- sum(unlist(lapply(x, function(i) i[3])))
-        log((num_stratified + 1) / (num_egalitarian + 1)) # log ratio (offset)
+        num_egalitarian    <- sum(unlist(lapply(x, function(i) i[[1]])))
+        num_wealth_divided <- sum(unlist(lapply(x, function(i) i[[2]])))
+        num_stratified     <- sum(unlist(lapply(x, function(i) i[[3]])))
+        # log ratio (with offset)
+        log((num_stratified + 1) / (num_egalitarian + 1))
       },
       colour = NA,
-      binwidth = 10,
-      center = c(0, 0)
+      binwidth = 10
     ) +
     geom_sf(
       fill = NA,
       colour = "black",
       linewidth = 0.07
     ) +
-    scale_fill_gradient2(
+    scale_fill_gradientn(
       name = "Log ratio of stratified lineages\nto egalitarian lineages",
-      low = "#19AAF1",
-      mid = "white",
-      high = "#E6550E",
-      na.value = "green",
-      breaks = c(-5, 0, 5),
-      limits = c(-7.5, 7.5)
+      colours = colorspace::diverge_hcl(palette = "Blue-Red 3", n = 9),
+      transform = scales::pseudo_log_trans(sigma = 0.1),
+      breaks = c(-3, 0, 3),
+      limits = c(-4.5, 4.5)
     ) +
     coord_sf(
       xlim = c(-160, 160),
       ylim = c(-50, 80)
     ) +
-    labs(
-      title = paste0(
-        ifelse(time == -0.1, 0, abs(time) * 1000),
-        " BP"
-      )
-    ) +
+    labs(title = paste0(abs(time) * 1000, " BP")) +
     theme_void() +
     theme(
       panel.background = element_rect(
-        fill = "grey90"
+        fill = "#FFFFFF"
       ),
       panel.border = element_rect(
         colour = "black",

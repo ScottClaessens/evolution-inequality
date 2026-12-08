@@ -204,19 +204,6 @@ list(
   # extract ancestral states
   tar_target(ancestral_states, extract_ancestral_states(fit_asr, data, tree)),
 
-  # get time sequence
-  tar_target(time_seq, c(-20:-1, -0.1)),
-
-  # summarise time slices per tree
-  tar_target(
-    time_slices,
-    summarise_time_slices(ancestral_states, tree, tree_id, time_seq),
-    pattern = cross(tree_id, time_seq)
-  ),
-
-  # plot time slices
-  tar_target(plot_time, plot_time_slices(time_slices)),
-
   # ─────────────────────────────────────────
   # Plot phylogeography
   # ─────────────────────────────────────────
@@ -229,7 +216,7 @@ list(
   tar_target(locations, load_location_data(locations_file, tree_id)),
 
   # time sequence for plotting
-  tar_target(geo_time_seq, seq(-3, -18, by = -3)),
+  tar_target(geo_time_seq, seq(-2, -12, by = -2)),
 
   # plot individual maps
   tar_target(

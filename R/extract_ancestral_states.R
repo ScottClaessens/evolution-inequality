@@ -62,11 +62,7 @@ extract_ancestral_states <- function(fit_asr, data, tree) {
       # ancestral probabilities
       p1 = list(1 - (`P(2)` + `P(3)`)),
       p2 = list(`P(2)`),
-      p3 = list(`P(3)`),
-      # which state is most likely?
-      probably_egalitarian    = list(p1 > p2 & p1 > p3),
-      probably_wealth_divided = list(p2 > p1 & p2 > p3),
-      probably_stratified     = list(p3 > p1 & p3 > p2)
+      p3 = list(`P(3)`)
     ) |>
     ungroup()
 
