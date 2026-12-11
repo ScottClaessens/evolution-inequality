@@ -36,10 +36,10 @@ plot_tree <- function(data, tree, tree_id, fit_asr) {
       values_to = "prob_inequality"
     ) |>
     mutate(node = parse_number(str_sub(node, 2, 5))) |>
-    # get posterior median for each node
+    # get posterior mean for each node
     group_by(node) |>
     summarise(
-      prob_inequality = median(prob_inequality),
+      prob_inequality = mean(prob_inequality),
       .groups = "drop"
     ) |>
     # add data for tips
@@ -56,18 +56,16 @@ plot_tree <- function(data, tree, tree_id, fit_asr) {
     ggtree(
       tr = tree,
       layout = "circular",
-      colour = "grey",
       linewidth = 0.15
     ) |>
     revts() %<+% dd +
-    geom_nodepoint(
-      mapping = aes(colour = prob_inequality),
-      size = 0.5
+    geom_tree(
+      mapping = aes(colour = prob_inequality)
     ) +
     scale_colour_gradient(
       name = "Probability of\nstratification",
       limits = c(0, 1),
-      low = "grey95",
+      low = "grey90",
       high = "black"
     ) +
     # add timescale

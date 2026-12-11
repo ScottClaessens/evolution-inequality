@@ -157,7 +157,8 @@ plot_locations <- function(locations, ancestral_states, data,
     ) +
     scale_fill_gradientn(
       name = "Log ratio of stratified lineages\nto egalitarian lineages",
-      colours = colorspace::diverge_hcl(palette = "Blue-Red 3", n = 9),
+      colours = c("#35105F", "#653B91", "#9979B8", "#D0BFE0", "#F6F6F6",
+                  "#F4C8C8", "#DA8A8B", "#AE4647", "#5F1415"),
       transform = scales::pseudo_log_trans(sigma = 0.1),
       breaks = c(-3, 0, 3),
       limits = c(-4.5, 4.5)
